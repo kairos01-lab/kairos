@@ -34,10 +34,22 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "kaggle"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Raiz do repositório: o runner vive em
+# <repo>/projetos/motor_emocional/os028/sv01/, cinco níveis abaixo da raiz.
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+
 # Caminhos locais da instrumentação. Em empacotamento futuro (Kaggle), estes
 # diretórios precisam ser incluídos no dataset; o runner não os duplica.
-OS040 = os.environ.get("SV01_OS040_DIR", "/home/maktub/os040")
-OS041 = os.environ.get("SV01_OS041_DIR", "/home/maktub/os041")
+# O padrão é o checkout atual (auto-localização); as variáveis de ambiente
+# SV01_OS040_DIR/SV01_OS041_DIR continuam com precedência e são o que
+# run_packaged.py e verify_parity_kaggle.py usam — o comportamento deles não
+# muda. Antes, o padrão apontava para /home/maktub/os040 e /home/maktub/os041
+# (a máquina do autor original), então o runner só funcionava via esses
+# launchers e falhava com ModuleNotFoundError: No module named 'prompt_order'
+# quando executado diretamente (M2).
+OS040 = os.environ.get("SV01_OS040_DIR", os.path.join(REPO_ROOT, "os040"))
+OS041 = os.environ.get("SV01_OS041_DIR", os.path.join(REPO_ROOT, "os041"))
 INSTR = os.path.join(OS040, "instrumentation")
 for _p in (INSTR, OS041):
     if _p not in sys.path:

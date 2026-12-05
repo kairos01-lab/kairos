@@ -24,8 +24,10 @@ from .memory_contract import (
     MEMORY_OK,
     MEMORY_STATUSES,
     MEMORY_UNAVAILABLE,
+    RETRIEVAL_MIN_SIMILARITY,
     safe_error,
     status_from_exception,
+    validate_retrieved_record,
     validate_similarity,
 )
 
@@ -93,6 +95,7 @@ class PolicyEngine20:
                     target=user_id,
                     threat=threat_type,
                     top_k=1,
+                    min_similarity=RETRIEVAL_MIN_SIMILARITY,
                 )
                 if not isinstance(result, dict):
                     return {
@@ -115,6 +118,7 @@ class PolicyEngine20:
                     target=user_id,
                     threat=threat_type,
                     top_k=1,
+                    min_similarity=RETRIEVAL_MIN_SIMILARITY,
                 )
                 if not isinstance(raw, list):
                     return {
@@ -167,9 +171,14 @@ class PolicyEngine20:
                     "similarity": None,
                     "error": "MEMORY_FOUND sem envelope de memória verificável",
                 }
-            integrity_status = memory.get("integrity_status")
-            schema_version = memory.get("schema_version")
-            if integrity_status != "verified" or schema_version != 2:
+            # Decisão de confiança (lógica da política, não validação de
+            # envelope): só histórico verificado no schema vigente conta
+            # para reincidência. Legado ou schema divergente não é dado
+            # malformado — é dado não confiável.
+            if (
+                memory.get("integrity_status") != "verified"
+                or memory.get("schema_version") != 2
+            ):
                 # Similaridade de registro legado/sem digest não pode
                 # reduzir reincidência nem liberar decisão.
                 return {
@@ -177,9 +186,18 @@ class PolicyEngine20:
                     "similarity": None,
                     "error": "histórico sem integridade verificada",
                 }
+            # Validação do envelope (id, contexto, similaridade, distância,
+            # origem/tipo, fallback, tamanho): validador único em
+            # memory_contract (M3), o mesmo usado pela ponte de contexto.
+            # require_content=False: a política só precisa da similaridade
+            # e da confiança — um registro verificado sem id/contexto
+            # continua válido para reincidência, como antes.
             try:
-                similarity = validate_similarity(
-                    first.get("similarity"), "similarity"
+                validated = validate_retrieved_record(
+                    first,
+                    threshold=self.reincident_threshold,
+                    allow_legacy_unverified=False,
+                    require_content=False,
                 )
             except Exception as exception:
                 return {
@@ -189,7 +207,7 @@ class PolicyEngine20:
                 }
             return {
                 "status": MEMORY_FOUND,
-                "similarity": similarity,
+                "similarity": validated["similarity"],
                 "error": None,
             }
 
