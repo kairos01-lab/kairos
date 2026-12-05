@@ -12,9 +12,9 @@ import asyncio
 import concurrent.futures
 import copy
 import functools
+import logging
 import threading
 import time
-import numpy as np
 from collections import deque
 from typing import Dict, Any
 
@@ -39,9 +39,7 @@ from .authorization_contract import (
     new_request_id,
 )
 from .cortex_prefrontal import (
-    CortexPreFrontal,
     init_cortex,
-    get_cortex,
     CORTEX_OK,
     CORTEX_TRUNCATED,
     CORTEX_STATUSES,
@@ -49,7 +47,7 @@ from .cortex_prefrontal import (
     CORTEX_INVALID_RESPONSE,
     CORTEX_EMPTY_RESPONSE,
 )
-from .dashboard import EmotionalDashboard, init_dashboard, get_dashboard
+from .dashboard import init_dashboard
 from .interaction_history import (
     AppendResult,
     AuditCompleteness,
@@ -60,6 +58,8 @@ from .interaction_history import (
     create_default_history_store,
 )
 from . import guarda_costas
+
+_logger = logging.getLogger(__name__)
 
 
 def _run_coroutine_sync(coroutine):
@@ -206,8 +206,8 @@ def _serialized_motor_state(method):
                     snapshot = self._snapshot_status()
                     snapshot["snapshot_status"] = "CURRENT"
                     self._status_snapshot = copy.deepcopy(snapshot)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _logger.debug("Falha ao capturar snapshot de status: %s", exc)
             return result
 
     return wrapper
@@ -1648,8 +1648,8 @@ class MotorEmocional:
                 await asyncio.wait_for(asyncio.wrap_future(future), timeout=timeout)
             except asyncio.TimeoutError:
                 timed_out = True
-            except Exception:
-                pass
+            except Exception as exc:
+                _logger.debug("Falha ao aguardar future do executor no shutdown: %s", exc)
 
         if timed_out:
             self._executor.shutdown(wait=False, cancel_futures=True)
@@ -1677,8 +1677,8 @@ class MotorEmocional:
         if self.history_store is not None:
             try:
                 self.history_store.close()
-            except Exception:
-                pass
+            except Exception as exc:
+                _logger.debug("Falha ao fechar history_store no shutdown: %s", exc)
         return {
             "shutdown_complete": self._shutdown_complete,
             "timed_out": False,

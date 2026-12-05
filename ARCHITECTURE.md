@@ -60,4 +60,4 @@ entrada
 - O Guarda-Costas real precisa ser compilado (`cargo build --release`).
 - O SV-01 não foi executado; o piloto está bloqueado.
 - A memória usa hash 3D, não embedding semântico profundo.
-- A licença é AGPL-3.0; uso comercial fechado exige licença separada.
+- A licença é AGPL-3.0-only; uso comercial fechado exige licença separada.

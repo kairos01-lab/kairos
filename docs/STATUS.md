@@ -1,7 +1,7 @@
 # Status do alpha
 
 **Data:** 2026-12-05
-**Versão:** 0.1.0-alpha
+**Versão:** 0.1.0
 **Licença:** AGPL-3.0-only (SPDX)
 
 ## Onde o projeto está

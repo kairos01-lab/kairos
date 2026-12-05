@@ -24,6 +24,7 @@ env/
 # Dados e artefatos de pesquisa
 projetos/motor_emocional/resultados/
 projetos/motor_emocional/guarda_costas/target/
+projetos/motor_emocional/guarda_costas/binary_sha256.txt
 tokenizer/
 models/
 *.log

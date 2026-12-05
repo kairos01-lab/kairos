@@ -23,7 +23,6 @@ from core.cortex_prefrontal import CortexPreFrontal  # noqa: E402
 from core.secrets_config import (  # noqa: E402
     SecretConfigError,
     load_api_keys_from_file,
-    load_api_router_keys,
     load_groq_api_key,
 )
 

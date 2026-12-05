@@ -118,7 +118,8 @@ projetos/motor_emocional/
   core/                       matriz, fígado, política, memória, córtex, dashboard
   os028/sv01/                 protocolo e runner do SV-01
   guarda_costas/              código-fonte Rust do Guarda-Costas
-os040/instrumentation/        manifesto, prompt_order, hash, state_record, guard
+os040/instrumentation/        prompt_order, hash, state_record, guard
+os040/manifesto_64.json         manifesto de 64 linhas (SV-01)
 os041/integration/            RunSpec, tokenizer real e doubles de teste
 research/sv01/                hashes esperados da paridade
 examples/                     demo sem modelo

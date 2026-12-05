@@ -75,7 +75,7 @@ class FakeGuard:
         return {"autorizado": False, "motivo_recusa": "demo"}
 
     def classify_crud(self, action):
-        return {"action": action, "blockable": action == "delete"}
+        return {"action": action, "is_blockable": action == "delete"}
 
 
 class FakeCortex(CortexPreFrontal):

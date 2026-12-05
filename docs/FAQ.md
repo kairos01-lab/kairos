@@ -40,7 +40,7 @@ fechado, é possível negociar uma licença separada com o autor.
 
 ## Posso usar comercialmente?
 
-Sob AGPL-3.0, sim, desde que cumpra a licença (incluindo disponibilizar o
+Sob AGPL-3.0-only, sim, desde que cumpra a licença (incluindo disponibilizar o
 código-fonte correspondente a usuários do serviço de rede). Para uso fechado,
 fale com o mantenedor sobre licença comercial.
 

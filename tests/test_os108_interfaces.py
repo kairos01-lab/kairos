@@ -7,13 +7,11 @@ processo; o motor é substituído por um double quando o teste é de transporte.
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 import httpx

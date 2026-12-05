@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import gc
-import hashlib
 import json
 import os
 import shutil
@@ -64,7 +63,6 @@ import backends_instrumented as B  # noqa: E402
 from model_adapter_instrumented import GenerationParams  # noqa: E402
 from integration.runner_sv01_integrated import (  # noqa: E402
     RunSpec,
-    build_prompt_for_spec,
     load_manifest,
 )
 
