@@ -1,6 +1,6 @@
 # Status do alpha
 
-**Data:** 2026-11-15
+**Data:** 2026-12-05
 **Versão:** 0.1.0-alpha
 **Licença:** AGPL-3.0-only (SPDX)
 
@@ -8,8 +8,8 @@
 
 - **Repositório público:** <https://github.com/kairos01-lab/kairos>
 - **Branch pública:** `main`
-- **HEAD público de referência (início desta preparação):**
-  `a564417136f8706962d7bf8bd2df40627f91e0c9` (2026-11-08)
+- **HEAD público de referência:**
+  `b207d80279599607d9ae9ffd53286bb55078837e` (2026-12-05, merge do PR #4)
 - **Tags/releases oficiais:** nenhuma
 - **Working tree local:** pode conter alterações posteriores ao commit de
   referência. O GitHub exibe o commit publicado, não o working tree.
@@ -29,13 +29,14 @@ tree local e dependem de revisão e autorização para publicação.
 
 ## Testes
 
-- **Suíte local registrada:** 646/646 testes Python e 64/64 testes Rust,
-  executados durante a preparação local.
-- **Não reexecutados nesta etapa de preparação documental.** A reexecução é
-  obrigatória antes de publicar o código.
+- **Suíte registrada:** 708 métodos de teste Python em 23 arquivos
+  (contagem por AST) e 64 testes Rust (`#[test]` em
+  `projetos/motor_emocional/guarda_costas/src/`).
+- **Última execução (2026-12-05, sem binário Rust):** `Ran 689 tests`,
+  1 falha pré-existente
+  (`test_os114_binary_integrity.test_unexpected_owner_is_rejected`) e
+  188 skipped.
 - Teste básico público: `tests/test_basic.py`.
-- O número de testes do working tree é maior que o do baseline público; não
-  tratar a suíte local como já publicada.
 
 ## SV-01
 

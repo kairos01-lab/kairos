@@ -30,8 +30,9 @@ pip install -r requirements.txt
 python examples/demo_fake_cortex.py
 ```
 
-Se aparecer um JSON com `resposta`, `estado_emocional`, `estresse`,
-`policy_level` e `prompt`, funcionou.
+Se aparecer um JSON com `resposta`, `estado_antes`, `estado_depois`,
+`policy`, `memoria`, `cortex_meta` e `prompt_trecho`, funcionou
+(`estresse` e `policy_level` estão dentro de `estado_depois`).
 
 ## 3. Rodar os testes
 
