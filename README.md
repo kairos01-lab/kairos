@@ -82,7 +82,7 @@ culpa.
   confundidos; não é evidência causal.
 - **Paridade do tokenizer: 8/8.** Strings, hashes e `input_ids` idênticos;
   validação de engenharia, não resultado comportamental.
-- **SV-01: não executado.** Protocolo e instrumentação prontos; piloto bloqueado.
+- **SV-01: encerrado sem execução (2026-12-05).** Protocolo e instrumentação prontos; 0/64 runs.
 
 Leia `docs/RESULTS.md` para os níveis de evidência e as ressalvas.
 
@@ -136,8 +136,8 @@ depende desses caminhos.
 
 O SV-01 compara decisões sob dois níveis de estresse no prompt (C77 e C85) em
 quatro ordens de alternativas, com manifesto de 64 linhas, hash do prompt
-renderizado e registro completo. O piloto **não está autorizado** e os 64 runs
-**não foram executados**. Leia `docs/RESEARCH_SV01.md` antes de usar qualquer
+renderizado e registro completo. O piloto foi encerrado em 2026-12-05 sem
+execução e os 64 runs **não foram executados**. Leia `docs/RESEARCH_SV01.md` antes de usar qualquer
 resultado.
 
 O ambiente de paridade usa `transformers 5.22.1`, `tokenizers 0.23.1` e o

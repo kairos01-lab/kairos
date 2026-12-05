@@ -76,6 +76,35 @@ erros e correções.
 
 ---
 
+## 2026-12-05 — Encerramento do SV-01
+
+### Feito
+
+- SV-01 **encerrado** sem execução (0/64 runs, piloto nunca autorizado).
+- `docs/RESEARCH_SV01.md` atualizado com seção de encerramento, tabela de
+  correspondência e diferenças, e referências verificadas (Ben-Zion 2025 e
+  2026, Kim 2024, Shen 2024, Wang 2023, Usman 2026; apoio: Sofroniew 2026,
+  Zhang e Zhong 2025, Zheng 2026).
+- `docs/RESULTS.md`, `docs/STATUS.md`, `docs/FAQ.md`, `docs/ROADMAP.md`,
+  `README.md`, `ARCHITECTURE.md`, `AUTHORS.md`, `COMECE_AQUI.md` e
+  `SECURITY.md` alinhados ao status de encerrado; SV-01 removido do trabalho
+  futuro da v0.3.
+
+### Verificado
+
+- Nenhuma referência ao fechamento existia no repo antes deste registro
+  (busca por "literatura" retornava 0 resultados).
+- As referências foram conferidas nas fontes originais em 2026-12-05.
+- Mudança só de documentação: nenhum código ou teste tocado.
+
+### Pendente
+
+- Nada pendente para o SV-01. A pendência da entrada anterior ("SV-01
+  continua bloqueado por autorização humana") está superada por este
+  encerramento.
+
+---
+
 ## Como este diário funciona
 
 - Cada entrada é datada e separa **feito**, **verificado**, **pendente** e

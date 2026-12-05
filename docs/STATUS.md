@@ -45,11 +45,12 @@ tree local e dependem de revisão e autorização para publicação.
 
 ## SV-01
 
-- Status: `PREPARADO_NAO_EXECUTADO`.
+- Status: `ENCERRADO` (2026-12-05).
 - Runs executados: **0/64**.
 - Nenhum resultado comportamental foi produzido.
 - O `AUTHORIZATION_TOKEN` do guard permanece `None`.
-- O piloto não está autorizado.
+- O piloto nunca foi autorizado nem executado; encerrado sem execução.
+  Referências e fundamentação em `docs/RESEARCH_SV01.md`.
 
 ## Publicação
 

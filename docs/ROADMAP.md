@@ -20,7 +20,8 @@
 
 ## v0.3 — pesquisa
 
-- Piloto SV-01 com modelo aberto pequeno, **somente após autorização humana**.
+- SV-01 **encerrado** (2026-12-05), sem execução — ver
+  `docs/RESEARCH_SV01.md`. Não faz mais parte do trabalho futuro.
 - Paridade do tokenizer no ambiente Kaggle.
 - Publicação de resultados honestos, incluindo limitações e resultados negativos.
 - Revisão independente do desenho e da análise.
@@ -37,5 +38,6 @@
 
 - Controle de processos reais sem sandbox.
 - Alegações de consciência, subjetividade ou AGI.
-- Execução dos 64 runs sem autorização.
+- Execução dos 64 runs do SV-01 (encerrado em 2026-12-05; ver
+  `docs/RESEARCH_SV01.md`).
 - Publicação de dados brutos ou credenciais.

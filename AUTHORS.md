@@ -19,7 +19,7 @@
 - direção, critérios e decisões;
 - arquitetura e revisão;
 - responsabilidade legal e editorial;
-- decisão de manter o piloto SV-01 bloqueado.
+- decisão de encerrar o piloto SV-01 sem execução.
 
 ## O que é colaboração técnica
 
