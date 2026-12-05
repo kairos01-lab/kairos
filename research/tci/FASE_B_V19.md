@@ -2,6 +2,8 @@
 
 Parametros fixados antes dos dados: T=1000, burn=100, seeds=200.
 
+> **Correção (2026-12-04):** os vereditos deste relatório foram corrigidos após a auditoria interna (`AUDITORIA_REDTEAM_V19_FASE_A.md`, §4.8–§4.9). A versão anterior dizia “PASS (construct) / PASS (empirical extremes)” no veredito overall — e “PASS” em independência e em construto — contradizendo a própria auditoria, que reprova a contaminação da Fase B (FAIL, §4.5 e §4.9) e o V19 como teste da TCI (`docs/TCI.md`). Os valores numéricos das tabelas e das células **não foram alterados**; só a classificação. Os campos `verdict_construct`, `verdict_empirical` e `verdict_overall` de `registros_v19_fase_b.json:556-558` ainda trazem os vereditos antigos (PASS/PASS): foram preservados sem alteração como artefato histórico e não devem ser citados como veredito atual. Ver a seção “Proveniência” no fim deste arquivo.
+
 ## Gate de reversibilidade (kernel construida)
 
 | kernel | db_error | sigma | simetrica |
@@ -13,7 +15,7 @@ Parametros fixados antes dos dados: T=1000, burn=100, seeds=200.
 | phi_c1.00 | 2.643e-18 | 6.939e-21 | True |
 | sigma_d0.00 | 2.429e-17 | 3.081e-33 | True |
 
-Gate: PASS
+Gate: PASS (só os critérios executados: db_error, sigma e simetria; gate completo: PARTIAL — piP=pi e P_rev não verificados, auditoria §4.2 e §4.9)
 
 ## Niveis teoricos
 
@@ -49,16 +51,16 @@ Incrementos Sigma: 0.6336, 1.1347, 1.6637, 4.8530
 
 - Separacao Phi: PASS
 - Separacao Sigma: PASS
-- Independencia: PASS
-- Veredito Construto: **PASS**
-- Veredito Estimador Empirico: **PASS** (limitação em c=1 e d=1)
-- **Veredito Overall: PASS (construct) / PASS (empirical extremes)**
+- Independencia: FAIL (teste tautológico — ver auditoria §4.4 — e o módulo Σ gera TE de até 0,4969 bits, acima de delta_Phi = 0,10; o protocolo, §2.2, manda reportar e não usar B como calibrador de Phi nesse caso)
+- Veredito Construto: **FAIL** (separação e gate executado passam, mas independência/contaminação reprovam o construto; auditoria §4.9)
+- Veredito Estimador Empirico: **PARTIAL** (válido no regime intermediário; nos extremos exige T maior — auditoria §4.9)
+- **Veredito Overall: FAIL (construct) / PARTIAL (empirical extremes)**
 
 ## Ressalva Empírica nos Extremos Determinísticos
 
 - **c = 1.0 (PX / swap suavizado):** O estimador empírico com T=1000 subestima o TE (mean 0.202 vs 0.994 teórico) devido à mistura lenta entre os dois componentes do swap (τ ~ 1/ε = 1000). Com T=20000, o empírico chega a 0.872. Para c ≤ 0.8, o rastreamento é excelente.
 - **d = 1.0 (QCYC / ciclo 4 suavizado):** O estimador empírico com T=1000 e Laplace α=1.0 subestima Σ (5.39 vs 8.285 teórico) devido ao viés de suavização e mistura. Com T=20000 e α=0.1, chega a 8.88.
-- **Conclusão:** Os instrumentos *construídos* passam rigorosamente em todos os critérios. Os *estimadores empíricos* são válidos no regime intermediário, mas exigem T maior nos extremos determinísticos. Como o protocolo estabelece que os valores primários vêm da kernel construída, a Fase B está **PASS (construct) / PARTIAL (empirical extremes)**.
+- **Conclusão:** Os instrumentos *construídos* passam em separação e no gate executado, mas **falham** em independência/contaminação (ver Classificação acima). Os *estimadores empíricos* são válidos no regime intermediário, mas exigem T maior nos extremos determinísticos. A Fase B está **FAIL (construct) / PARTIAL (empirical extremes)**.
 
 ## Celulas (todas guardadas)
 
@@ -89,3 +91,12 @@ Incrementos Sigma: 0.6336, 1.1347, 1.6637, 4.8530
 | 1.00 | 0.50 | 0.9938 | 0.2081 [0.0000,0.7601] | 1.7683 | 1.6104 [1.3594,1.9020] |
 | 1.00 | 0.75 | 0.9938 | 0.2081 [0.0000,0.7601] | 3.4320 | 3.0516 [2.6233,3.3901] |
 | 1.00 | 1.00 | 0.9938 | 0.2081 [0.0000,0.7601] | 8.2850 | 5.3840 [5.1442,5.4374] |
+
+## Proveniência
+
+Este relatório e `registros_v19_fase_b.json` são **artefatos históricos**: os valores foram preservados sem alteração, mas **não são reproduzíveis pelo script preservado** (`run_v19_fase_b.py`).
+
+- O script só gera um campo único `verdict` e a linha `Veredito: {verdict}`. Não gera os campos `verdict_construct`, `verdict_empirical`, `verdict_overall`, `empirical_phi_tracking` e `empirical_sigma_tracking` do JSON (`registros_v19_fase_b.json:556-560`), nem a seção “Ressalva Empírica” e os vereditos de Classificação deste relatório.
+- O script escreve em `research/tci/reproducao/` (`run_v19_fase_b.py:7-8`), diretório ignorado pelo `.gitignore:32` e **ausente** deste repositório. Reexecutar o script não recria estes arquivos no lugar.
+- O script preservado **não é a versão auditada**: tem 413 linhas (sha256 `e46161d8…`) contra 408 linhas (`b777eb30…`) na tabela da auditoria (`AUDITORIA_REDTEAM_V19_FASE_A.md:64-65`); `run_v19_numeric_stability.py` tem 303 linhas (`f3896375…`) contra 298 (`7720fc19…`). Já o JSON (560 linhas, `97386d63…`) e este relatório (91 linhas, `1269062a…`, antes da correção de 2026-12-04) batem com a tabela da auditoria.
+- Divergências já registradas pela auditoria (§4.8) e preservadas aqui sem alteração: `empirical_phi_tracking: true` no JSON contradiz os próprios dados — `Phi_emp` sobe até 0,5476 em c=0,8 e **cai** para 0,2081 em c=1,0, não é monotônico; e o texto da Ressalva diz “mean 0.202” para c=1, enquanto o JSON diz 0,2081.
