@@ -58,6 +58,6 @@ entrada
 
 - O demo usa guarda e córtex falsos; não é o modo de produção.
 - O Guarda-Costas real precisa ser compilado (`cargo build --release`).
-- O SV-01 não foi executado; o piloto está bloqueado.
+- O SV-01 não foi executado; o piloto foi encerrado sem execução (2026-12-05).
 - A memória usa hash 3D, não embedding semântico profundo.
 - A licença é AGPL-3.0-only; uso comercial fechado exige licença separada.

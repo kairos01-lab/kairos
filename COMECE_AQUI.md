@@ -71,7 +71,7 @@ uma suíte maior, ainda não publicada.
 
 - Não copie `.groq_key`, `.secret/`, `.kaggle/`, `.maktub-kaggle/`, logs,
   backups ou modelos para dentro do repositório.
-- Não rode o piloto SV-01 nem os 64 runs; ele está bloqueado.
+- Não rode o piloto SV-01 nem os 64 runs; ele foi encerrado sem execução.
 - Não use o Guarda-Costas com processos reais sem revisão e sandbox.
 - Não presuma que todo o working tree já está público.
 

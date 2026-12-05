@@ -53,4 +53,4 @@ inclua chaves, tokens ou dados pessoais no relatório.
 ## Escopo
 
 Este repositório não inclui pesos de modelo, dados brutos de pesquisa ou o
-ambiente Kaggle. O piloto SV-01 não está autorizado.
+ambiente Kaggle. O piloto SV-01 foi encerrado sem execução (2026-12-05).

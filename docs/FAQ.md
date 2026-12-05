@@ -19,13 +19,14 @@ de qualquer uso com processos reais.
 ## Precisa de GPU?
 
 O demo não. O córtex real (LLM) é opcional e pode rodar via API ou llama-server
-local. O piloto SV-01 com Qwen3-8B exige um ambiente maior, mas não está
-autorizado.
+local. O piloto SV-01 com Qwen3-8B exigiria um ambiente maior, mas foi
+encerrado sem execução (ver `docs/RESEARCH_SV01.md`).
 
 ## Ele executa os 64 runs?
 
-Não. O piloto está bloqueado. O repositório traz o protocolo e a instrumentação,
-não resultados experimentais.
+Não. O piloto foi encerrado em 2026-12-05 sem execução. O repositório traz o
+protocolo e a instrumentação como registro histórico, não resultados
+experimentais.
 
 ## O que é “Maktub” nos arquivos?
 
