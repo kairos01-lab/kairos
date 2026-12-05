@@ -67,6 +67,7 @@ culpa.
 | Memória | ChromaDB com embeddings 3D determinísticos e ponte de contexto. |
 | Córtex | Monta o prompt e chama um LLM (API ou local); no demo, é falso. |
 | Guarda-Costas | Ponte Python → Rust para hard block, kernel check e break glass. |
+| Histórico durável (OS165/F3) | Registro das interações em SQLite, com hashes encadeados e idempotência; contrato em `docs/os165/OS165_CONTRATO_F3.md`. |
 | Dashboard | Painel matplotlib e servidor FastAPI/WebSocket (opcional). |
 | SV-01 | Protocolo de pesquisa com manifesto, hashes e instrumentação. |
 | TCI | Tentativa de operacionalizar Φ_MIP × Σ; auditoria negativa em `research/tci/`. |

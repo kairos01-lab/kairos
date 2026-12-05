@@ -78,10 +78,12 @@ foi executado neste repositório e não chama `model.generate`.
 
 ## Errata e resultados negativos
 
-O arquivo privado de pesquisa contém a auditoria da Fase A (reprovada por erro
-de constructo/desenho) e o congelamento do EXEC-01. Esses materiais não estão
-neste repositório público. A postura do projeto é registrar erros e não
-reescrever resultados.
+A auditoria da Fase A (reprovada por erro de constructo/desenho) **está** neste
+repositório público, em `research/tci/AUDITORIA_REDTEAM_V19_FASE_A.md` — a
+afirmação anterior de que ela estava apenas no arquivo privado estava errada.
+O congelamento do EXEC-01 e os seus dados permanecem apenas no arquivo privado
+de pesquisa e não têm fonte verificável neste repositório público. A postura do
+projeto é registrar erros e não reescrever resultados.
 
 ## Licença e uso
 

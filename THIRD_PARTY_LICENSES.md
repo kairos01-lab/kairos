@@ -10,10 +10,13 @@
 terceiros. Os relatórios internos de auditoria não são necessários para
 compreendê-lo.
 
-**Acervo de licenças:** `third_party/licenses/` contém o acervo de textos e
-avisos preparado em etapa separada. Esse diretório **não integra esta
-atualização documental**; os textos serão tratados em etapa separada. Este aviso
-é autocontido e foi escrito para ser compreendido sem o acervo.
+**Acervo de licenças:** os textos e avisos de terceiros foram preparados em
+etapa separada em `third_party/licenses/`, mas esse diretório **não existe
+neste repositório** — os textos não foram commitados. Nada do que é citado
+abaixo como estando em `third_party/licenses/` pode ser verificado a partir
+do repositório, e nenhuma distribuição deve presumir esses textos até que o
+acervo seja commitado ou os textos sejam recolhidos. Este aviso é autocontido
+e foi escrito para ser compreendido sem o acervo.
 
 **Escopo desta atualização:** este arquivo integra a atualização documental
 pública e não constitui um pacote completo de distribuição. A distribuição de
@@ -111,9 +114,10 @@ em fonte oficial da versão. `torch` continua fora do inventário declarado e se
 versão definida. Restam obrigações de atribuição e revisão jurídica, não
 pendências de identificação de licença dos 35.
 
-**Textos arquivados:** os textos das 35 versões pinadas estão em
-`third_party/licenses/python/`; as expressões compostas/alternativas foram
-preservadas. O aviso consolidado de release ainda não foi montado.
+**Textos arquivados:** os textos das 35 versões pinadas foram preparados em
+`third_party/licenses/python/` (diretório não commitado neste repositório);
+as expressões compostas/alternativas foram preservadas. O aviso consolidado
+de release ainda não foi montado.
 
 ---
 
@@ -138,14 +142,16 @@ O `Cargo.toml` declara `license = "AGPL-3.0-only"` para o crate do projeto.
 - Licenças: MIT, Apache-2.0, MIT OR Apache-2.0, Apache-2.0 OR MIT,
   Unlicense OR MIT, `(MIT OR Apache-2.0) AND Unicode-3.0`.
 - **0 terceiros pendentes de identificação de licença.**
-- Textos e avisos dos 52 crates estão em `third_party/licenses/rust/`; são 103
-  arquivos de licença, incluindo Unicode-3.0 e Unlicense.
+- Textos e avisos dos 52 crates foram preparados em
+  `third_party/licenses/rust/` (diretório não commitado neste repositório);
+  são 103 arquivos de licença, incluindo Unicode-3.0 e Unlicense.
 - A obrigação de **atribuição final** (textos/avisos no release) permanece.
 - O repositório não vendoriza crates.
 - A distribuição do binário exige preservar avisos das licenças dos crates
   efetivamente linkados.
 
-Os textos e metadados por versão estão em `third_party/licenses/rust/`.
+Os textos e metadados por versão foram preparados em
+`third_party/licenses/rust/` (não commitados neste repositório).
 
 ---
 
@@ -163,10 +169,11 @@ obtiver esses componentes deve cumprir as licenças de origem. Eles não são
 relicenciados pela AGPL do Kairós.
 
 Os textos de referência dos modelos foram levantados em auditoria local. Como
-os modelos não são distribuídos, os seis textos em
-`third_party/licenses/models/` não integram esta atualização documental por
-regra do `.gitignore`. Isso não autoriza distribuir pesos, tokenizers ou os
-modelos completos.
+os modelos não são distribuídos, os seis textos preparados em
+`third_party/licenses/models/` não foram commitados neste repositório e não
+integram esta atualização documental — não há regra no `.gitignore` que os
+exclua; eles simplesmente não foram incluídos. Isso não autoriza distribuir
+pesos, tokenizers ou os modelos completos.
 
 Nenhum NOTICE específico da Mistral foi inventado. O texto Apache-2.0 aplicável
 continua sendo o texto oficial da licença.
@@ -228,7 +235,9 @@ Antes de distribuir um release ou ambiente:
 
 1. preservar `LICENSE`, `NOTICE`, `AUTHORS.md` e os avisos de terceiros;
 2. usar `third_party/licenses/` como base dos textos, com
-   `SHA256SUMS` para verificação;
+   `SHA256SUMS` para verificação — somente quando o acervo existir no
+   repositório; hoje ele não existe, e a distribuição não deve presumir
+   esses textos;
 3. montar o `THIRD_PARTY_NOTICES` final com os componentes efetivamente
    distribuídos;
 4. revalidar as versões e licenças no ambiente de build;
@@ -237,12 +246,12 @@ Antes de distribuir um release ou ambiente:
 7. não remover avisos de terceiros;
 8. consultar avaliação jurídica para casos ambíguos.
 
-**Escopo do `SHA256SUMS`:** o arquivo de referência cobre 263 textos, incluindo
-seis textos de modelo que não integram esta atualização por regra do
-`.gitignore`. Para o snapshot de código, os modelos são externos e não
-distribuídos; a ausência desses seis textos não é falha de integridade do
-código nem desta atualização. Se os textos forem incorporados, o `.gitignore`
-e o manifesto devem ser atualizados na mesma OS.
+**Escopo do `SHA256SUMS`:** o manifesto de referência (também não presente
+neste repositório) cobre 263 textos, incluindo seis textos de modelo que não
+integram esta atualização. Para o snapshot de código, os modelos são externos
+e não distribuídos; a ausência desses seis textos não é falha de integridade
+do código nem desta atualização. Se os textos forem incorporados, o manifesto
+deve ser atualizado na mesma OS.
 
 Este arquivo não declara compatibilidade jurídica completa. Ele registra
 evidências e pendências para orientar a distribuição.
