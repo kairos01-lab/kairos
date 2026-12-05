@@ -60,6 +60,25 @@ MAX_TOP_K = 100
 MAX_ERROR_CHARS = 300
 MAX_FORMATTED_CONTEXT_CHARS = 16 * 1024
 
+# Limiares canônicos de memória (M3). São conceitos diferentes, não valores
+# contraditórios:
+# - RETRIEVAL_MIN_SIMILARITY é o piso de ruído do backend: registros abaixo
+#   dele nem são devolvidos por retrieve()/retrieve_with_status().
+# - DECISION_THRESHOLD é o limiar de decisão: similaridade >= 0.7 para um
+#   registro ser elegível (ponte de contexto) ou um usuário ser considerado
+#   reincidente (Policy Engine). O reincident_threshold da Policy Engine e
+#   o DEFAULT_THRESHOLD da ponte concordam nesse valor.
+RETRIEVAL_MIN_SIMILARITY = 0.1
+DECISION_THRESHOLD = 0.7
+
+# Piso de recuperação sem filtro, usado pela ponte de contexto (M3): a ponte
+# busca sem filtrar no backend para poder relatar os candidatos e aplicar
+# ela mesma o limiar de decisão. Mudar para RETRIEVAL_MIN_SIMILARITY
+# alteraria o caso em que todos os candidatos estão abaixo de 0.1
+# (MEMORY_FOUND com registros inelegíveis viraria MEMORY_NOT_FOUND), e
+# nenhum teste cobre esse caso — por isso o -2.0 é mantido e documentado.
+BRIDGE_UNFILTERED_MIN_SIMILARITY = -2.0
+
 ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 SOURCE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
 MEMORY_TYPE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
@@ -377,6 +396,116 @@ def validate_similarity(value: Any, field: str = "similarity") -> float:
     if not math.isfinite(number):
         raise MemoryInvalidRecord(f"{field} não finita")
     return number
+
+
+def validate_retrieved_record(
+    raw: Any,
+    *,
+    threshold: float,
+    allow_legacy_unverified: bool,
+    require_content: bool = True,
+) -> Dict[str, Any]:
+    """Valida um registro recuperado e devolve sua forma canônica.
+
+    É o validador único (M3) antes duplicado em
+    ``MemoryContextBridge._validate_record`` e em
+    ``PolicyEngine20._get_user_history``: checa o envelope ``memory`` (id,
+    contexto, integridade, schema, origem/tipo, fallback e tamanho do
+    conteúdo) e extrai similaridade/distância.
+
+    Levanta ``MemoryInvalidRecord`` quando o registro é malformado. Um
+    registro legado (``legacy_unverified``) é válido como dado — apenas
+    não é elegível quando ``allow_legacy_unverified`` é False; a decisão
+    sobre confiar nele para reincidência é do chamador, não deste validador.
+
+    ``require_content`` distingue os dois chamadores: a ponte precisa do
+    conteúdo completo para injetá-lo (id, contexto e tamanho são
+    obrigatórios); a Policy Engine só precisa da similaridade e da
+    confiança, então chama com ``require_content=False`` e mantém sua
+    própria decisão de confiança (só ``verified`` no schema 2) antes de
+    chamar. Sem isso, um registro verificado sem id/contexto — que a
+    política sempre aceitou para reincidência — passaria a ser inválido.
+    """
+    if not isinstance(raw, dict):
+        raise MemoryInvalidRecord("registro não é objeto")
+    memory = raw.get("memory")
+    if not isinstance(memory, dict):
+        raise MemoryInvalidRecord("registro sem 'memory'")
+    if require_content:
+        memory_id = memory.get("id")
+        if not isinstance(memory_id, str) or not memory_id:
+            raise MemoryInvalidRecord("registro sem ID textual")
+        try:
+            memory_id = validate_memory_id(memory_id)
+        except MemoryContractError as error:
+            raise MemoryInvalidRecord("registro com ID inválido") from error
+        context = memory.get("context")
+        if not isinstance(context, dict) or not context:
+            raise MemoryInvalidRecord("registro sem conteúdo")
+    else:
+        # A política não injeta conteúdo: id e contexto são opcionais.
+        memory_id = memory.get("id")
+        context = memory.get("context")
+    similarity = validate_similarity(raw.get("similarity"), "similarity")
+    if require_content:
+        distance = validate_similarity(raw.get("distance"), "distance")
+    else:
+        raw_distance = raw.get("distance")
+        distance = (
+            validate_similarity(raw_distance, "distance")
+            if raw_distance is not None
+            else None
+        )
+    integrity_status = memory.get("integrity_status")
+    if integrity_status not in ("verified", "legacy_unverified"):
+        raise MemoryInvalidRecord("registro com integridade desconhecida")
+    schema_version = memory.get("schema_version")
+    if type(schema_version) is not int:
+        raise MemoryInvalidRecord("registro sem schema_version")
+    if integrity_status == "verified" and schema_version != 2:
+        raise MemoryInvalidRecord("registro verificado com schema incompatível")
+    if integrity_status == "legacy_unverified" and schema_version != 1:
+        raise MemoryInvalidRecord("registro legado com schema incompatível")
+    source = memory.get("source", "unknown")
+    memory_type = memory.get("memory_type", "unknown")
+    if not isinstance(source, str) or not isinstance(memory_type, str):
+        raise MemoryInvalidRecord("registro com origem/tipo inválido")
+    fallback = memory.get("fallback", False)
+    if type(fallback) is not bool:
+        raise MemoryInvalidRecord("registro com fallback inválido")
+
+    if require_content:
+        try:
+            content_json = validate_context(context)
+        except MemoryContractError as error:
+            raise MemoryInvalidRecord("conteúdo inválido") from error
+        if len(content_json.encode("utf-8")) > MAX_CONTEXT_BYTES:
+            raise MemoryInvalidRecord("conteúdo excede o limite")
+    else:
+        content_json = ""
+
+    eligible = (
+        similarity >= threshold
+        and (integrity_status == "verified" or allow_legacy_unverified)
+    )
+    return {
+        "id": memory_id,
+        "similarity": round(similarity, 4),
+        "distance": (
+            None
+            if distance is None
+            else (0.0 if abs(distance) < 1e-12 else round(distance, 6))
+        ),
+        "eligible": eligible,
+        "content": context,
+        "content_json": content_json,
+        "integrity_status": integrity_status,
+        "source": source,
+        "memory_type": memory_type,
+        "schema_version": memory.get("schema_version"),
+        "created_at": memory.get("created_at"),
+        "fallback": fallback,
+    }
 
 
 def safe_error(error: BaseException) -> str:

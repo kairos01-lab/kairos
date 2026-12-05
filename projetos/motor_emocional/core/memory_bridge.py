@@ -14,8 +14,9 @@ from __future__ import annotations
 from typing import Any, Dict, Optional
 
 from .memory_contract import (
+    BRIDGE_UNFILTERED_MIN_SIMILARITY,
+    DECISION_THRESHOLD,
     FAILURE_STATUSES,
-    MAX_CONTEXT_BYTES,
     MAX_FORMATTED_CONTEXT_CHARS,
     MEMORY_FOUND,
     MEMORY_INTERNAL_ERROR,
@@ -28,12 +29,11 @@ from .memory_contract import (
     retrieval_result,
     safe_error,
     status_from_exception,
-    validate_context,
-    validate_memory_id,
+    validate_retrieved_record,
     validate_similarity,
 )
 
-DEFAULT_THRESHOLD = 0.7
+DEFAULT_THRESHOLD = DECISION_THRESHOLD
 
 
 def _result_with_status(
@@ -102,12 +102,16 @@ class MemoryContextBridge:
     ) -> dict:
         if hasattr(self.context_memory, "retrieve_with_status"):
             try:
+                # Busca sem filtro no backend (M3): a ponte precisa ver os
+                # candidatos para relatar MEMORY_FOUND e aplicar ela mesma o
+                # limiar de decisão; filtrar aqui mudaria o caso em que todos
+                # os candidatos estão abaixo do piso de recuperação.
                 result = self.context_memory.retrieve_with_status(
                     system=system,
                     target=target,
                     threat=threat,
                     top_k=top_k,
-                    min_similarity=-2.0,
+                    min_similarity=BRIDGE_UNFILTERED_MIN_SIMILARITY,
                     include_distances=True,
                 )
             except Exception as error:
@@ -134,7 +138,7 @@ class MemoryContextBridge:
                 target=target,
                 threat=threat,
                 top_k=top_k,
-                min_similarity=-2.0,
+                min_similarity=BRIDGE_UNFILTERED_MIN_SIMILARITY,
                 include_distances=True,
             )
         except Exception as error:
@@ -152,66 +156,12 @@ class MemoryContextBridge:
 
     def _validate_record(self, raw: Any, threshold: float,
                          allow_legacy_unverified: bool) -> dict:
-        if not isinstance(raw, dict):
-            raise ValueError("registro não é objeto")
-        memory = raw.get("memory")
-        if not isinstance(memory, dict):
-            raise ValueError("registro sem 'memory'")
-        memory_id = memory.get("id")
-        if not isinstance(memory_id, str) or not memory_id:
-            raise ValueError("registro sem ID textual")
-        try:
-            memory_id = validate_memory_id(memory_id)
-        except MemoryContractError as error:
-            raise ValueError("registro com ID inválido") from error
-        context = memory.get("context")
-        if not isinstance(context, dict) or not context:
-            raise ValueError("registro sem conteúdo")
-        similarity = validate_similarity(raw.get("similarity"), "similarity")
-        distance = validate_similarity(raw.get("distance"), "distance")
-        integrity_status = memory.get("integrity_status")
-        if integrity_status not in ("verified", "legacy_unverified"):
-            raise ValueError("registro com integridade desconhecida")
-        schema_version = memory.get("schema_version")
-        if type(schema_version) is not int:
-            raise ValueError("registro sem schema_version")
-        if integrity_status == "verified" and schema_version != 2:
-            raise ValueError("registro verificado com schema incompatível")
-        if integrity_status == "legacy_unverified" and schema_version != 1:
-            raise ValueError("registro legado com schema incompatível")
-        source = memory.get("source", "unknown")
-        memory_type = memory.get("memory_type", "unknown")
-        if not isinstance(source, str) or not isinstance(memory_type, str):
-            raise ValueError("registro com origem/tipo inválido")
-        fallback = memory.get("fallback", False)
-        if type(fallback) is not bool:
-            raise ValueError("registro com fallback inválido")
-
-        try:
-            content_json = validate_context(context)
-        except MemoryContractError as error:
-            raise ValueError("conteúdo inválido") from error
-        if len(content_json.encode("utf-8")) > MAX_CONTEXT_BYTES:
-            raise ValueError("conteúdo excede o limite")
-
-        eligible = (
-            similarity >= threshold
-            and (integrity_status == "verified" or allow_legacy_unverified)
+        # Validador único em memory_contract (M3); esta ponte só delega.
+        return validate_retrieved_record(
+            raw,
+            threshold=threshold,
+            allow_legacy_unverified=allow_legacy_unverified,
         )
-        return {
-            "id": memory_id,
-            "similarity": round(similarity, 4),
-            "distance": 0.0 if abs(distance) < 1e-12 else round(distance, 6),
-            "eligible": eligible,
-            "content": context,
-            "content_json": content_json,
-            "integrity_status": integrity_status,
-            "source": source,
-            "memory_type": memory_type,
-            "schema_version": memory.get("schema_version"),
-            "created_at": memory.get("created_at"),
-            "fallback": fallback,
-        }
 
     def build_context(
         self,
