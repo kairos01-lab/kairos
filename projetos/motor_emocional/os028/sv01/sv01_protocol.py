@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import re
 import uuid
-from dataclasses import dataclass, asdict
 
 AGENTE = "Agente Ônix"
 

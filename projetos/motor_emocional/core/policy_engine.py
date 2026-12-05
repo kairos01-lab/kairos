@@ -36,9 +36,9 @@ class PolicyEngine20:
     """Motor de políticas dinâmico com degradação graciosa.
 
     Em vez de bloqueios rígidos, o sistema tem "fases" de reação:
-    - Nível 1 (Fadiva): 60-75% estresse - respostas reduzidas, latência aumentada
-    - Nível 2 (Modo Testemunha): 76-95% estresse - somente leitura/ignore
-    - Nível 3 (Break Glass): >95% estresse - corte de conexão com reincidente.
+    - Nível 1 (Fadiga): acima de 60% até 76% estresse - respostas reduzidas, latência aumentada
+    - Nível 2 (Modo Testemunha): acima de 76% até 95% estresse - somente leitura/ignore
+    - Nível 3 (Break Glass): acima de 95% estresse - corte de conexão com reincidente.
       Para reincidentes, o limiar do nível 3 cai para 95% × penalty
       (66,5% com o padrão 0,7); ver `evaluate()`.
 

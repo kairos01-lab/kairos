@@ -3,7 +3,7 @@
 Dashboard interativa com gráficos ao vivo do estado emocional,
 nível de estresse, níveis de política e histórico do sistema.
 """
-from typing import Dict, Any
+from typing import Dict
 
 try:
     import matplotlib.pyplot as plt
@@ -14,7 +14,6 @@ except ImportError:  # matplotlib é opcional em tempo de importação (C3).
     plt = None
     animation = None
 from collections import deque
-import numpy as np
 import time
 from threading import Thread, Lock
 
@@ -163,7 +162,6 @@ class EmotionalDashboard:
             self.policy_line.set_data(t, pol)
 
             # Ajustar limites de x
-            max_t = max(t[-1] + 1, self.history_size / 10)
             for ax in self.axes:
                 ax.set_xlim(max(0, t[-1] - self.history_size), t[-1] + 1)
 
@@ -244,7 +242,6 @@ class EmotionalDashboard:
         # Print resumido no console
         v = emotional_state.get("valencia", 0)
         e = emotional_state.get("energia", 0)
-        p = emotional_state.get("previsibilidade", 0)
         stress_str = f"{stress_level:.1f}%"
 
         # Determinar rótulo do nível

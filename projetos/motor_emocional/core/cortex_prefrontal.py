@@ -29,11 +29,9 @@ from contextlib import nullcontext
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
-from core.api_router import (
+from .api_router import (
     ApiRouter,
-    DEFAULT_MODEL,
     GEMINI_OPENAI_ENDPOINT,
-    GEMINI_REST_ENDPOINT,
 )
 from .secrets_config import SecretConfigError, load_groq_api_key
 
@@ -144,6 +142,7 @@ class CortexPreFrontal:
         self._latency_history = []
         self.last_execution_meta = {}
         self.last_status = None
+        self._last_prompt = None
         self.effective_mode = "none"
         self.local_init_error = None
         self.remote_config_error = self.key_config_error
@@ -958,9 +957,7 @@ Responda em português brasileiro.
             )
 
         payload = self._build_api_payload(prompt, stress_level)
-        params = self._params_enviados(payload)
         max_cycles = 2
-        max_attempts = self.api_router.total_projects * max_cycles
         attempt = 0
         last_error = ""
         last_status = CORTEX_REMOTE_UNAVAILABLE

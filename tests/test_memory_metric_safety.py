@@ -2,7 +2,6 @@
 """OS169 — métrica incompatível não pode apagar a memória de contexto."""
 from __future__ import annotations
 
-import os
 import sys
 import tempfile
 import unittest

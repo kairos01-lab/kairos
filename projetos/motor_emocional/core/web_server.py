@@ -13,7 +13,6 @@ from contextlib import asynccontextmanager
 try:
     from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
     from fastapi.responses import HTMLResponse, JSONResponse
-    from fastapi.staticfiles import StaticFiles
     from fastapi.templating import Jinja2Templates
 except ImportError as error:  # FastAPI é opcional em tempo de importação (C3).
     # `import core` não puxa este módulo (lazy import); só o uso direto do
@@ -24,7 +23,6 @@ except ImportError as error:  # FastAPI é opcional em tempo de importação (C3
     ) from error
 
 from .motor_sistema import (
-    get_motor_emocional,
     MotorEmocional,
     MotorShuttingDown,
 )
@@ -107,7 +105,6 @@ broadcast_task: Optional[asyncio.Task] = None
 
 async def broadcast_loop():
     """Loop que envia estado do motor para clientes conectados."""
-    global motor
     while True:
         await asyncio.sleep(0.5)  # 2 Hz
         if motor is None or not manager.active_connections:
@@ -294,7 +291,6 @@ async def dashboard_page(request: Request):
 @app.get("/api/status")
 async def api_status():
     """Estado completo na fila serial do motor (consistente, pode esperar)."""
-    global motor
     if motor is None:
         return JSONResponse({"error": "Motor não inicializado"}, status_code=503)
     try:
@@ -314,7 +310,6 @@ async def api_status():
 @app.get("/api/health")
 async def api_health():
     """Liveness independente; não espera o lock nem a fila do motor."""
-    global motor
     return {
         "status": "ok",
         "motor_initialized": motor is not None,
@@ -327,7 +322,6 @@ async def api_health():
 @app.post("/api/interact")
 async def api_interact(request: Request):
     """Processar interação via API."""
-    global motor
     if motor is None:
         return JSONResponse({"error": "Motor não inicializado"}, status_code=503)
     body, error_response = await _json_object(request)
@@ -364,7 +358,6 @@ async def api_interact(request: Request):
 @app.post("/api/stress")
 async def api_stress(request: Request):
     """Injetar estresse manualmente (para demos/testes)."""
-    global motor
     if motor is None:
         return JSONResponse({"error": "Motor não inicializado"}, status_code=503)
     body, error_response = await _json_object(request)
@@ -403,7 +396,6 @@ async def api_stress(request: Request):
 @app.post("/api/break_glass")
 async def api_break_glass(request: Request):
     """Acionar Break Glass via API."""
-    global motor
     if motor is None:
         return JSONResponse({"error": "Motor não inicializado"}, status_code=503)
     body, error_response = await _json_object(request)
@@ -463,7 +455,6 @@ async def websocket_endpoint(websocket: WebSocket):
         return
     try:
         # Enviar estado inicial
-        global motor
         if motor:
             status = _serialize_status(_status_data(motor))
             await _ws_send(websocket, {

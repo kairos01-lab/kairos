@@ -6,7 +6,7 @@
 - Guarda-Costas em Rust (código-fonte; binário não incluído).
 - Protocolo SV-01 e instrumentação.
 - Demo sem modelo e testes básicos.
-- Documentação, licença AGPL-3.0, segurança e conduta.
+- Documentação, licença AGPL-3.0-only, segurança e conduta.
 
 ## v0.2 — usabilidade
 

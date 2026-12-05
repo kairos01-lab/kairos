@@ -210,7 +210,7 @@ class SqliteStoreTests(unittest.TestCase):
         self.store.append(
             event(request_id="r2"), idempotency_key="r2:e1"
         )
-        second = self.store.append(
+        self.store.append(
             event(request_id="r1", payload={"second": True}),
             idempotency_key="r1:e2",
         )
@@ -256,7 +256,7 @@ class SqliteStoreTests(unittest.TestCase):
         self.assertEqual(report.first_bad_record_id, created.stored_record.record_id)
 
     def test_chain_tampering_detected(self):
-        first = self.store.append(event(request_id="r1"), idempotency_key="r1:e1")
+        self.store.append(event(request_id="r1"), idempotency_key="r1:e1")
         second = self.store.append(event(request_id="r1"), idempotency_key="r1:e2")
         with self.store._conn:
             self.store._conn.execute(

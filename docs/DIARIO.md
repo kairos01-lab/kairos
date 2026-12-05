@@ -53,6 +53,29 @@ erros e correções.
 
 ---
 
+## 2026-12-05 — Correções da análise (PRs #3–#8)
+
+### Feito
+
+- Vereditos da Fase B corrigidos para FAIL/PARTIAL (PR #3).
+- Lazy import do core e limiar de reincidente no nível 3 (PR #4).
+- STATUS/ROADMAP/COMECE_AQUI e fail-closed do break-glass sem binário (PR #5).
+- Docs de pesquisa, licenças e OS165/F3 (PR #6).
+- Fail-closed do classify_crud, httpx, numpy 2.4.6 e remoção do chrono (PR #7).
+- Runner SV-01 auto-localizável e validador único de memória (PR #8).
+
+### Verificado
+
+- Suíte Python 689 testes, 1 falha pré-existente (os114), 188 pulados.
+- Rust 64/64.
+
+### Pendente
+
+- Itens baixos B1–B17 (este lote).
+- SV-01 continua bloqueado por autorização humana, 0/64 runs.
+
+---
+
 ## Como este diário funciona
 
 - Cada entrada é datada e separa **feito**, **verificado**, **pendente** e
