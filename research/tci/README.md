@@ -15,7 +15,7 @@ metodológica**, não uma validação.
 | `FORMALIZACAO_TCI.md` | Resumo limpo das previsões P1–P3. |
 | `AUDITORIA_REDTEAM_V19_FASE_A.md` | Auditoria completa (REPROVADO). |
 | `PROTOCOLO_V19_DESACOPLAMENTO.md` | Protocolo do V19. |
-| `FASE_B_V19.md` | Resultados da Fase B. |
+| `FASE_B_V19.md` | Resultados da Fase B. Veredito corrigido em 2026-12-04 para FAIL (construct) / PARTIAL (empirical extremes); ver “Proveniência” no arquivo. |
 | `DEFINICAO_D_E_ESTABILIDADE_V19.md` | Definições matemáticas. |
 | `CALIBRACAO_NUMERICA_V19.md` | Calibração numérica do Σ. |
 | `run_v19_fase_b.py` | Script histórico da Fase B. |
@@ -34,10 +34,24 @@ metodológica**, não uma validação.
 
 ## Scripts
 
-Os scripts históricos foram mantidos, mas com os caminhos de saída adaptados:
-eles escrevem em `research/tci/reproducao/`, não em `/home/maktub`. A lógica
-experimental não foi alterada. Eles servem para reprodução histórica; não são
-necessários para usar o motor Kairós.
+Os scripts históricos foram mantidos, com os caminhos de saída adaptados:
+eles escrevem em `research/tci/reproducao/`, não em `/home/maktub`. Esse
+diretório está ignorado pelo `.gitignore` e não está no repositório, então
+reexecutar os scripts não recria os arquivos commitados no lugar.
+
+**Os scripts preservados não são a versão auditada** — `run_v19_fase_b.py`
+tem 413 linhas (sha256 `e46161d8…`) contra 408 linhas (`b777eb30…`) na tabela
+da auditoria, e `run_v19_numeric_stability.py` tem 303 linhas (`f3896375…`)
+contra 298 (`7720fc19…`) — e **não regeneram os registros e o relatório da
+Fase B como estão**: não geram os campos `verdict_construct`,
+`verdict_empirical`, `verdict_overall`, `empirical_phi_tracking` e
+`empirical_sigma_tracking` de `registros_v19_fase_b.json:556-560`, nem a seção
+“Ressalva Empírica” e os vereditos de `FASE_B_V19.md` (Classificação e Ressalva Empírica). Os registros e o
+relatório são, portanto, **artefatos históricos**, preservados sem alteração
+dos valores numéricos; só os campos de veredito foram corrigidos em 2026-12-04
+(ver “Proveniência” em `FASE_B_V19.md` e o objeto `correcao_veredito` em
+`registros_v19_fase_b.json`). Não afirme reprodutibilidade da Fase B a partir deles. Eles não
+são necessários para usar o motor Kairós.
 
 ## Leitura recomendada
 

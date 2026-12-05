@@ -55,8 +55,17 @@ estão matematicamente corretos no domínio testado, e a calibração numérica 
   da Fase B.
 - **Auditoria:** o valor está em detectar o erro antes de publicar um falso
   positivo.
-- **Reprodutibilidade:** protocolo, definições, calibração, registros e scripts
-  estão em `research/tci/`.
+- **Reprodutibilidade (com ressalva):** protocolo, definições, calibração, registros e scripts
+  estão em `research/tci/`, mas os registros e o relatório da Fase B são artefatos históricos:
+  o script preservado não é a versão auditada e não os regenera como estão — não gera os
+  campos `verdict_construct`/`verdict_empirical`/`verdict_overall` nem a seção “Ressalva
+  Empírica” — e escreve em `research/tci/reproducao/`, diretório ignorado pelo `.gitignore`
+  e ausente do repositório. Reexecutar o script não recria os registros no lugar. Os campos
+  de veredito do JSON foram corrigidos em 2026-12-04 (PR #3) para FAIL (construct) /
+  PARTIAL (empirical extremes), alinhando-os ao relatório; os valores originais (PASS/PASS)
+  estão preservados no objeto `correcao_veredito` do JSON. Ver a
+  seção “Proveniência” de `research/tci/FASE_B_V19.md` e a seção “Scripts” de
+  `research/tci/README.md`.
 
 ## O que não é defensável
 
@@ -87,7 +96,7 @@ estão matematicamente corretos no domínio testado, e a calibração numérica 
 | `research/tci/FASE_B_V19.md` | Resultados da Fase B. |
 | `research/tci/DEFINICAO_D_E_ESTABILIDADE_V19.md` | Definições matemáticas. |
 | `research/tci/CALIBRACAO_NUMERICA_V19.md` | Calibração numérica do Σ. |
-| `research/tci/run_v19_fase_b.py` | Script histórico (caminhos adaptados). |
+| `research/tci/run_v19_fase_b.py` | Script histórico (caminhos adaptados). Não reproduz os registros commitados como estão — ver “Proveniência” em `research/tci/FASE_B_V19.md`. |
 | `research/tci/run_v19_numeric_stability.py` | Script histórico (caminhos adaptados). |
 | `research/tci/registros_v19_fase_b.json` | Registros da Fase B. |
 | `research/tci/registros_v19_estabilidade.json` | Registros de estabilidade. |
