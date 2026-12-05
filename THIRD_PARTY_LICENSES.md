@@ -133,12 +133,15 @@ O `Cargo.toml` declara `license = "AGPL-3.0-only"` para o crate do projeto.
 | `serde` | 1.0.229 | MIT OR Apache-2.0 | verificada |
 | `serde_json` | 1.0.151 | MIT OR Apache-2.0 | verificada |
 | `sha2` | 0.10.9 | MIT OR Apache-2.0 | verificada |
-| `chrono` | 0.4.45 | MIT OR Apache-2.0 | verificada |
 
 ### 3.2 Transitivas
 
 - 52 terceiros do `Cargo.lock` verificados: 24 no cache local + 28 via
   crates.io/arquivo oficial, todos com checksum conferido.
+- **Nota:** o `chrono` 0.4.45 e sua árvore transitiva (31 crates) foram
+  removidos junto com a dependência; as contagens acima (52 terceiros,
+  103 arquivos) referem-se ao inventário anterior e serão atualizadas
+  na próxima auditoria de licenças.
 - Licenças: MIT, Apache-2.0, MIT OR Apache-2.0, Apache-2.0 OR MIT,
   Unlicense OR MIT, `(MIT OR Apache-2.0) AND Unicode-3.0`.
 - **0 terceiros pendentes de identificação de licença.**

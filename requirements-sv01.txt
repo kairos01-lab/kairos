@@ -30,5 +30,7 @@ Pygments==2.20.0
 annotated-doc==0.0.4
 typing_extensions==4.16.0
 
-# Nota: o venv OS044 usa numpy 2.5.4; o ambiente local do motor usa 2.4.6.
-# Escolha uma versão e registre no relatório da execução.
+# numpy: 2.4.6, herdado de requirements.txt (via "-r requirements.txt").
+# O venv OS044 usava 2.5.4, mas numpy 2.5.x exige Python >= 3.12 e o
+# projeto promete Python 3.11+ (README/CONTRIBUTING); 2.4.6 é a versão
+# decidida. Não subir para 2.5.x sem subir o Python mínimo.

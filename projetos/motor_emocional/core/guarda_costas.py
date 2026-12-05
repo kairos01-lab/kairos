@@ -695,6 +695,27 @@ def _validate_hard_block_response(payload: dict) -> None:
         raise GuardProtocolError("Resposta do Hard Block sem 'reasoning' textual")
 
 
+def _validate_crud_response(payload: dict) -> None:
+    """Rejeita classificações CRUD malformadas ou contraditórias."""
+    action = payload.get("action")
+    if not isinstance(action, str) or action not in _VALID_ACTIONS:
+        raise GuardProtocolError(
+            f"Resposta do CRUD com 'action' inválida: {action!r}"
+        )
+
+    is_blockable = payload.get("is_blockable")
+    if type(is_blockable) is not bool:
+        raise GuardProtocolError("Resposta do CRUD sem 'is_blockable' booleano")
+
+    if is_blockable != (action == "delete"):
+        raise GuardProtocolError(
+            "Resposta contraditória: 'is_blockable' só pode ser true para 'delete'"
+        )
+
+    if not isinstance(payload.get("reasoning"), str) or not payload.get("reasoning"):
+        raise GuardProtocolError("Resposta do CRUD sem 'reasoning' textual não vazio")
+
+
 def _validate_kernel_response(payload: dict) -> None:
     """Rejeita veredictos do Kernel malformados ou contraditórios."""
     kernel_status = payload.get("kernel_status")
@@ -880,6 +901,8 @@ def _parse_success(op: str, stdout: str) -> dict:
         _validate_kernel_response(payload)
     elif op == "break_glass":
         _validate_break_glass_response(payload)
+    elif op == "crud":
+        _validate_crud_response(payload)
     return payload
 
 
@@ -1999,6 +2022,83 @@ def break_glass(camera_hash: str = None, audio_hash: str = None,
         )
 
 
+_CRUD_ALIASES = {"c": "create", "r": "read", "u": "update", "d": "delete"}
+
+
+def _normalize_crud_action(action) -> str | None:
+    """Normaliza a ação como o classificador Rust: minúsculas e aliases.
+
+    Retorna a ação canônica em `_VALID_ACTIONS` ou None quando a ação não
+    é reconhecível. Aliases de uma letra e maiúsculas são aceitos pelo
+    contrato do classificador (test_os113); o Hard Block e o Kernel não
+    os aceitam.
+    """
+    if not isinstance(action, str):
+        return None
+    normalized = action.strip().lower()
+    if normalized in _CRUD_ALIASES:
+        return _CRUD_ALIASES[normalized]
+    return normalized if normalized in _VALID_ACTIONS else None
+
+
+def _validate_crud_inputs(action) -> None:
+    if not isinstance(action, str):
+        raise GuardInvalidInput(
+            f"action deve ser string; recebido: {type(action).__name__}"
+        )
+    if not action.strip():
+        raise GuardInvalidInput("action vazia")
+
+
+def _crud_fail_closed(status: str, action, error) -> dict:
+    """Veredicto gerado pelo wrapper quando o CRUD não pode classificar.
+
+    Fail-closed: a ação é tratada como bloqueável, exceto quando a ação
+    normalizada é sabidamente não-bloqueável (create/read/update nunca são
+    censuradas). A chave "error" é mantida por compatibilidade com o
+    contrato anterior (test_os114).
+    """
+    normalized = _normalize_crud_action(action)
+    result = {
+        "action": normalized,
+        "is_blockable": normalized not in ("create", "read", "update"),
+        "reasoning": f"FAIL-CLOSED ({status}): {error}",
+        "guard_status": status,
+        "error": str(error),
+    }
+    if not isinstance(error, str):
+        integrity = _error_integrity(error)
+        if integrity is not None:
+            result["binary_integrity"] = integrity
+    return result
+
+
 def classify_crud(action: str) -> dict:
-    """Classifica uma ação CRUD quanto à elegibilidade para bloqueio (Paradoxo do Jornalista)."""
-    return _call_rust("crud", {"action": action})
+    """Classifica uma ação CRUD quanto à elegibilidade para bloqueio (Paradoxo do Jornalista).
+
+    O contrato é fail-closed, como `hard_block` e `kernel_check`:
+    indisponibilidade, timeout, erro, resposta malformada ou entrada inválida
+    resultam em um veredicto com `is_blockable=True` (salvo ação sabidamente
+    não-bloqueável), `guard_status` explícito e `reasoning` FAIL-CLOSED.
+    Somente o Rust decide a classificação; o wrapper nunca inventa sucesso.
+
+    Aliases de uma letra e maiúsculas ("DELETE", "d", "r", "Create") são
+    aceitos e normalizados pelo classificador Rust; o Hard Block e o Kernel
+    não os aceitam (contrato separado, test_os113).
+
+    Returns:
+        Sucesso: o veredicto do Rust, {"action", "is_blockable", "reasoning"}.
+        Falha: o veredicto fail-closed, com "action" normalizada ou None,
+        "is_blockable", "reasoning", "guard_status" e "error".
+    """
+    try:
+        _validate_crud_inputs(action)
+        return _run_rust("crud", {"action": action})
+    except GuardError as e:
+        return _crud_fail_closed(e.guard_status, action, e)
+    except Exception as e:  # defesa em profundidade: exceção nunca autoriza
+        return _crud_fail_closed(
+            "GUARD_INTERNAL_ERROR",
+            action,
+            f"erro inesperado: {type(e).__name__}: {e}",
+        )
