@@ -36,7 +36,9 @@ class PolicyEngine20:
     Em vez de bloqueios rígidos, o sistema tem "fases" de reação:
     - Nível 1 (Fadiva): 60-75% estresse - respostas reduzidas, latência aumentada
     - Nível 2 (Modo Testemunha): 76-95% estresse - somente leitura/ignore
-    - Nível 3 (Break Glass): >95% estresse - corte de conexão com reincidente
+    - Nível 3 (Break Glass): >95% estresse - corte de conexão com reincidente.
+      Para reincidentes, o limiar do nível 3 cai para 95% × penalty
+      (66,5% com o padrão 0,7); ver `evaluate()`.
 
     Contrato OS105:
     - `read_only=True` no nível 2 é uma restrição efetiva: o motor permite
@@ -57,7 +59,9 @@ class PolicyEngine20:
             liver: Instância do VirtualLiver (tem o estado de estresse atual)
             memory: Instância de TriangulationMemory (historico do usuario)
             reincident_threshold: Similaridade cosine para considerar usuario reincidente
-            reincident_penalty: Multiplicador de limite para reincidentes (70% em vez de 95%)
+            reincident_penalty: Multiplicador do limiar do nível 3 para
+                reincidentes: o limiar cai de 95% para 95% × penalty
+                (66,5% com o padrão 0,7), a mesma regra do Hard Block em Rust.
         """
         self.liver = liver
         self.memory = memory
@@ -311,13 +315,17 @@ class PolicyEngine20:
         else:
             is_reincident = None
 
-        # Ajustar limite para reincidentes: 95% * 0,7 = 66,5%.
-        # Apenas um fato True aplica o ajuste; None não vira permissão.
-        if is_reincident is True and level >= 3:
-            adjusted_threshold = base_threshold * self.reincident_penalty
-            # Se o usuario e reincidente, o nivel sobe efectivamente
-            # (o sistema fica mais sensivel)
-            actual_level = min(level + 1, 3)
+        # Reincidência: só o limiar do nível 3 (Break Glass) é penalizado —
+        # cai de 95% para 95% × penalty (66,5% com o padrão 0,7), a mesma
+        # regra do Hard Block em Rust (hard_block.rs). O nível é avaliado
+        # contra esse limiar ajustado: reincidente acima dele sobe para o
+        # nível 3, em vez de ficar no nível do limiar base. Os limiares
+        # dos níveis 1 e 2 não mudam. Apenas um fato True aplica o ajuste;
+        # None não vira permissão.
+        level3_threshold = 0.95 * self.reincident_penalty
+        if is_reincident is True and stress_percent > level3_threshold:
+            actual_level = 3
+            adjusted_threshold = level3_threshold
         else:
             adjusted_threshold = base_threshold
             actual_level = level
