@@ -26,9 +26,32 @@ import time
 import uuid
 from typing import Any, List, Optional
 
-import chromadb
-import chromadb.errors as chroma_errors
 import numpy as np
+
+try:
+    import chromadb
+    import chromadb.errors as chroma_errors
+except ImportError:  # ChromaDB é opcional em tempo de importação (C3).
+    # O módulo continua importável sem o backend: só a criação de
+    # `TriangulationMemory` falha, com erro claro em `__init__`.
+    chromadb = None
+
+    class _ChromaErrorsFallback:
+        """Substituto mínimo de `chromadb.errors` sem o ChromaDB instalado.
+
+        Só existe para que os `except chroma_errors.NotFoundError` do módulo
+        continuem válidos; nenhum deles é alcançado sem backend, porque
+        `TriangulationMemory.__init__` falha antes, com erro claro.
+        """
+
+        class NotFoundError(Exception):
+            """Coleção não encontrada (sem backend ChromaDB)."""
+
+        IDAlreadyExistsError = NotFoundError
+        UniqueConstraintError = NotFoundError
+        DuplicateIDError = NotFoundError
+
+    chroma_errors = _ChromaErrorsFallback()
 
 from .memory_contract import (
     LEGACY_SCHEMA_VERSION,
@@ -129,6 +152,12 @@ class TriangulationMemory:
                 "[TriangulationMemory] recreate_on_metric_mismatch foi desativado; "
                 "a coleção existente nunca é apagada automaticamente. "
                 "Use reset() apenas por procedimento explícito."
+            )
+
+        if chromadb is None:
+            raise MemoryUnavailable(
+                "TriangulationMemory requer chromadb "
+                "(pip install -r requirements.txt)"
             )
 
         try:

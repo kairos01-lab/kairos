@@ -10,10 +10,18 @@ from pathlib import Path
 from typing import Dict, Any, Optional, Set
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+try:
+    from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
+    from fastapi.responses import HTMLResponse, JSONResponse
+    from fastapi.staticfiles import StaticFiles
+    from fastapi.templating import Jinja2Templates
+except ImportError as error:  # FastAPI é opcional em tempo de importação (C3).
+    # `import core` não puxa este módulo (lazy import); só o uso direto do
+    # servidor web exige o FastAPI — e a falta dele falha aqui, com erro
+    # claro, em vez de `ModuleNotFoundError` genérico.
+    raise ImportError(
+        "core.web_server requer fastapi (pip install -r requirements.txt)"
+    ) from error
 
 from .motor_sistema import (
     get_motor_emocional,

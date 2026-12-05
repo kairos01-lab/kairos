@@ -4,8 +4,15 @@ Dashboard interativa com gráficos ao vivo do estado emocional,
 nível de estresse, níveis de política e histórico do sistema.
 """
 from typing import Dict, Any
-import matplotlib.pyplot as plt
-import matplotlib.animation as animation
+
+try:
+    import matplotlib.pyplot as plt
+    import matplotlib.animation as animation
+except ImportError:  # matplotlib é opcional em tempo de importação (C3).
+    # O módulo continua importável sem ele: só a criação de
+    # `EmotionalDashboard` falha, com erro claro em `__init__`.
+    plt = None
+    animation = None
 from collections import deque
 import numpy as np
 import time
@@ -35,6 +42,12 @@ class EmotionalDashboard:
 
         # Tempo inicial
         self.start_time = time.time()
+
+        if plt is None:
+            raise ImportError(
+                "EmotionalDashboard requer matplotlib "
+                "(pip install -r requirements.txt)"
+            )
 
         # Configurar figura
         self.fig, self.axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True)

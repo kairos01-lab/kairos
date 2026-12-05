@@ -156,12 +156,24 @@ def _binario_disponivel():
 
 class PolicyEngineContractTests(unittest.TestCase):
     def test_read_only_is_true_only_at_level_2(self):
-        self.assertTrue(_engine(stress=80.0).evaluate("u", "t")["modifiers"]["read_only"])
-        self.assertFalse(
-            _engine(stress=70.0).evaluate("u", "t")["modifiers"]["read_only"]
+        # Motores não reincidentes (similarity 0.2): o nível 2 continua
+        # sendo o único com read_only. Com reincidente, 80% já é nível 3
+        # (limiar do nível 3 cai para 66,5%) — ver
+        # test_reincident_at_85_reaches_level_3_with_adjusted_threshold.
+        self.assertTrue(
+            _engine(stress=80.0, similarity=0.2).evaluate("u", "t")[
+                "modifiers"
+            ]["read_only"]
         )
         self.assertFalse(
-            _engine(stress=97.0).evaluate("u", "t")["modifiers"]["read_only"]
+            _engine(stress=70.0, similarity=0.2).evaluate("u", "t")[
+                "modifiers"
+            ]["read_only"]
+        )
+        self.assertFalse(
+            _engine(stress=97.0, similarity=0.2).evaluate("u", "t")[
+                "modifiers"
+            ]["read_only"]
         )
 
     def test_connection_cut_is_true_at_level_3_but_has_no_contract(self):
@@ -196,9 +208,26 @@ class PolicyEngineContractTests(unittest.TestCase):
         result = _engine(stress=97.0, similarity=0.2).evaluate("u", "t")
         self.assertNotIn("adjusted_threshold", result)
 
-    def test_level_2_reincident_does_not_emit_adjusted_threshold(self):
+    def test_reincident_at_85_reaches_level_3_with_adjusted_threshold(self):
+        # M1: reincidente acima do limiar ajustado do nível 3 (66,5%) sobe
+        # para o nível 3 — antes ficava no nível 2 e não emitia
+        # adjusted_threshold, contrariando o comentário "o nivel sobe
+        # efectivamente" e a regra do Hard Block em Rust (66,5%).
         result = _engine(stress=85.0, similarity=0.9).evaluate("u", "t")
-        self.assertEqual(result["policy_level"], 2)
+        self.assertEqual(result["policy_level"], 3)
+        self.assertEqual(result["adjusted_threshold"], 66.5)
+
+    def test_reincident_at_70_reaches_level_3_with_adjusted_threshold(self):
+        # Mesmo caso no limite inferior: 70% é nível 1 sem reincidência.
+        result = _engine(stress=70.0, similarity=0.9).evaluate("u", "t")
+        self.assertEqual(result["policy_level"], 3)
+        self.assertEqual(result["adjusted_threshold"], 66.5)
+
+    def test_reincident_below_adjusted_threshold_keeps_base_level(self):
+        # Abaixo de 66,5% a reincidência não muda o nível: 65% continua
+        # nível 1 e não emite adjusted_threshold.
+        result = _engine(stress=65.0, similarity=0.9).evaluate("u", "t")
+        self.assertEqual(result["policy_level"], 1)
         self.assertNotIn("adjusted_threshold", result)
 
     def test_invalid_penalty_is_rejected(self):
@@ -394,9 +423,16 @@ class PolicyMotorIntegrationTests(unittest.TestCase):
         self.assertEqual(
             result["guarda_costas"]["effective_threshold"], 66.5
         )
+        # M1: a política agora também fornece o limiar ajustado (66,5%) —
+        # reincidente a 68% já é nível 3 — então o controle deixa de ser
+        # NOT_PROVIDED e passa a conferir com o Hard Block.
+        self.assertEqual(
+            result["policy_controls"]["adjusted_threshold"]["policy_value"],
+            66.5,
+        )
         self.assertEqual(
             result["policy_controls"]["adjusted_threshold"]["status"],
-            "NOT_PROVIDED",
+            "MATCH",
         )
 
     def test_policy_adjusted_lower_than_hard_block_is_applied(self):
