@@ -36,6 +36,12 @@ C = 2   (associação observacional)
 D = 7   (registro insuficiente)
 ```
 
+**Ressalva:** os números não fecham — 8 + 10 + 5 = 23 itens auditados, mas
+A + B + C + D = 0 + 11 + 2 + 7 = 20 classificados. Faltam 3 itens sem
+classificação registrada. A fonte da auditoria OS032 não está neste
+repositório, então a divergência não pôde ser reconciliada aqui; os números
+acima são os registrados e ficam como estão até que a fonte seja localizada.
+
 O achado comportamental mais forte é o **E3-R B vs D**, e ele é **C**, não A.
 O próprio registro o classifica como descritivo, não pré-registrado e não teste
 de hipótese.

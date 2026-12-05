@@ -25,6 +25,11 @@ tree local e dependem de revisão e autorização para publicação.
 - Guarda-Costas real em Rust: código-fonte em
   `projetos/motor_emocional/guarda_costas/`; o binário não é incluído.
 - Núcleo Python em `projetos/motor_emocional/core/`.
+- Histórico durável (OS165/F3): persistência das interações em SQLite, com
+  hashes encadeados e idempotência, em
+  `projetos/motor_emocional/core/interaction_history.py`; contrato em
+  `docs/os165/OS165_CONTRATO_F3.md`; 33 testes em
+  `tests/test_interaction_history.py`.
 - Piloto SV-01: protocolo e instrumentação presentes; **não executado**.
 
 ## Testes
