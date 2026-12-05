@@ -48,7 +48,9 @@ Fase B como estão**: não geram os campos `verdict_construct`,
 `empirical_sigma_tracking` de `registros_v19_fase_b.json:556-560`, nem a seção
 “Ressalva Empírica” e os vereditos de `FASE_B_V19.md` (Classificação e Ressalva Empírica). Os registros e o
 relatório são, portanto, **artefatos históricos**, preservados sem alteração
-dos valores. Não afirme reprodutibilidade da Fase B a partir deles. Eles não
+dos valores numéricos; só os campos de veredito foram corrigidos em 2026-12-04
+(ver “Proveniência” em `FASE_B_V19.md` e o objeto `correcao_veredito` em
+`registros_v19_fase_b.json`). Não afirme reprodutibilidade da Fase B a partir deles. Eles não
 são necessários para usar o motor Kairós.
 
 ## Leitura recomendada

@@ -125,7 +125,7 @@
   "sep_phi": true,
   "sep_sigma": true,
   "independence": true,
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "cells": [
     {
       "c": 0.0,
@@ -553,9 +553,27 @@
       ]
     }
   ],
-  "verdict_construct": "PASS",
-  "verdict_empirical": "PASS",
-  "verdict_overall": "PASS (construct) / PASS (empirical extremes)",
+  "verdict_construct": "FAIL",
+  "verdict_empirical": "PARTIAL",
+  "verdict_overall": "FAIL (construct) / PARTIAL (empirical extremes)",
   "empirical_phi_tracking": true,
-  "empirical_sigma_tracking": true
+  "empirical_sigma_tracking": true,
+  "correcao_veredito": {
+    "data": "2026-12-04",
+    "pr": "kairos01-lab/kairos#3",
+    "motivo": "Correção após auditoria interna (AUDITORIA_REDTEAM_V19_FASE_A.md §4.8–§4.9) e docs/TCI.md: os vereditos originais contradiziam a auditoria, que reprova a contaminação da Fase B (FAIL) e o V19 como teste da TCI.",
+    "valores_originais": {
+      "verdict": "PASS",
+      "verdict_construct": "PASS",
+      "verdict_empirical": "PASS",
+      "verdict_overall": "PASS (construct) / PASS (empirical extremes)"
+    },
+    "valores_corrigidos": {
+      "verdict": "FAIL",
+      "verdict_construct": "FAIL",
+      "verdict_empirical": "PARTIAL",
+      "verdict_overall": "FAIL (construct) / PARTIAL (empirical extremes)"
+    },
+    "observacao": "Somente os campos de veredito foram alterados; nenhum valor numérico, célula ou tracking foi alterado. Os booleanos originais (gate_pass, sep_phi, sep_sigma, independence, empirical_phi_tracking, empirical_sigma_tracking) foram preservados como registrados; a classificação corrigida é a dos campos verdict_*."
+  }
 }

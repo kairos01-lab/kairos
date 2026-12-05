@@ -60,7 +60,10 @@ estão matematicamente corretos no domínio testado, e a calibração numérica 
   o script preservado não é a versão auditada e não os regenera como estão — não gera os
   campos `verdict_construct`/`verdict_empirical`/`verdict_overall` nem a seção “Ressalva
   Empírica” — e escreve em `research/tci/reproducao/`, diretório ignorado pelo `.gitignore`
-  e ausente do repositório. Reexecutar o script não recria os registros no lugar. Ver a
+  e ausente do repositório. Reexecutar o script não recria os registros no lugar. Os campos
+  de veredito do JSON foram corrigidos em 2026-12-04 (PR #3) para FAIL (construct) /
+  PARTIAL (empirical extremes), alinhando-os ao relatório; os valores originais (PASS/PASS)
+  estão preservados no objeto `correcao_veredito` do JSON. Ver a
   seção “Proveniência” de `research/tci/FASE_B_V19.md` e a seção “Scripts” de
   `research/tci/README.md`.
 
