@@ -177,8 +177,12 @@ class BreakGlassFixture:
                 req["signature_hmac_sha256"] = "0" * 64
         return req
 
-    def call(self, request: dict) -> dict:
-        if not _real_guard_available():
+    def call(self, request: dict, *, require_binary: bool = True) -> dict:
+        # Os testes fail-closed substituem `_binary_path`/`_run_rust` por
+        # mocks, então não precisam do binário real: a invocação ao Rust é
+        # substituída antes de qualquer verificação de binário. Os demais
+        # testes mantêm o gate (require_binary=True).
+        if require_binary and not _real_guard_available():
             raise unittest.SkipTest(
                 "binário Rust e manifesto de integridade ausentes no worktree"
             )
@@ -542,11 +546,16 @@ class BreakGlassFailClosedTests(unittest.TestCase):
     def tearDown(self):
         self.fx.cleanup()
 
+    def _call(self, request):
+        # Fail-closed usa mocks de `_binary_path`/`_run_rust`; o binário
+        # real não é necessário para exercer o comportamento fail-closed.
+        return self.fx.call(request, require_binary=False)
+
     def test_binario_indisponivel(self):
         with patch.object(
             g, "_binary_path", side_effect=g.GuardUnavailable("ausente")
         ):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_UNAVAILABLE")
         self.assertIs(response["autorizado"], False)
 
@@ -554,26 +563,26 @@ class BreakGlassFailClosedTests(unittest.TestCase):
         with patch.object(
             g, "_run_rust", side_effect=g.GuardCommunicationError("timeout")
         ):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_UNAVAILABLE")
 
     def test_erro_de_protocolo(self):
         with patch.object(
             g, "_run_rust", side_effect=g.GuardProtocolError("inválido")
         ):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_INTERNAL_ERROR")
 
     def test_erro_interno(self):
         with patch.object(
             g, "_run_rust", side_effect=g.GuardInternalError("interno")
         ):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_INTERNAL_ERROR")
 
     def test_resposta_malformada(self):
         with patch.object(g, "_run_rust", return_value={"status": "ok"}):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_INTERNAL_ERROR")
 
     def test_resposta_autorizada_de_outro_evento(self):
@@ -581,12 +590,12 @@ class BreakGlassFailClosedTests(unittest.TestCase):
         payload = _fake_authorized(req)
         payload["event_id"] = "evt-outro"
         with patch.object(g, "_run_rust", return_value=payload):
-            response = self.fx.call(req)
+            response = self._call(req)
         self.assertEqual(_status(response), "BREAK_GLASS_INTERNAL_ERROR")
 
     def test_excecao_inesperada(self):
         with patch.object(g, "_run_rust", side_effect=RuntimeError("boom")):
-            response = self.fx.call(self.fx.request())
+            response = self._call(self.fx.request())
         self.assertEqual(_status(response), "BREAK_GLASS_INTERNAL_ERROR")
 
     def test_legado_sem_arquivos_nao_autoriza(self):

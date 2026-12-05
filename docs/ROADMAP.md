@@ -10,10 +10,12 @@
 
 ## v0.2 — usabilidade
 
-- API HTTP mínima para o motor.
+- API HTTP mínima para o motor — já existe
+  (`projetos/motor_emocional/core/web_server.py`).
 - Exemplo com modelo local pequeno (opcional; sem GPU no demo).
 - Docker/compose para subir o dashboard.
-- CI com testes e verificação de segredos.
+- CI com testes — já existe (`.github/workflows/ci.yml`); verificação de
+  segredos no CI ainda pendente.
 - Mais testes de integração e exemplos de `state_record`.
 
 ## v0.3 — pesquisa
